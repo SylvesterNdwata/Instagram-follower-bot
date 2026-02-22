@@ -7,7 +7,7 @@ from selenium.webdriver.support.wait import WebDriverWait
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.common.exceptions import ElementClickInterceptedException, TimeoutException
 
-load_dotenv()
+load_dotenv(override=True)
 
 def main():
     
@@ -27,16 +27,15 @@ class InstaFollower:
         self.wait = WebDriverWait(self.driver, 10)
 
     def login(self):
-        USERNAME = os.environ.get("USERNAME")
-        PASSWORD = os.environ.get("PASSWORD")
+        USERNAME = os.environ.get("USERNAME", "")
+        PASSWORD = os.environ.get("PASSWORD", "")
         bot = self.driver.get("https://www.instagram.com/accounts/login")
         cookies = self.wait.until(ec.element_to_be_clickable((By.XPATH, "//button[text()='Optionale Cookies ablehnen']")))
         cookies.click()
         username = self.wait.until(ec.element_to_be_clickable((By.XPATH, "//input[@type='text']")))
-        username.send_keys("thestrongestbenimaru777")
+        username.send_keys(USERNAME)
         password = self.wait.until(ec.element_to_be_clickable((By.XPATH, "//input[@type='password']")))
         password.send_keys(PASSWORD)
-        # login_button = self.wait.until(ec.element_to_be_clickable((By.XPATH, "//div[@label='Anmelden']")))
         login_button = self.wait.until(ec.element_to_be_clickable((By.CSS_SELECTOR, ".x3nfvp2.x1n2onr6.xh8yej3")))
         login_button.click()
         login_info = self.wait.until(ec.presence_of_element_located((By.XPATH, '//div[text()="Jetzt nicht"]')))
@@ -48,20 +47,6 @@ class InstaFollower:
         search_button.click()
         search_input = self.wait.until(ec.element_to_be_clickable((By.XPATH, "//input[@placeholder='Suchen']")))
         search_input.send_keys(SIMILAR_ACCOUNT)
-        # account = self.wait.until(ec.element_to_be_clickable((By.XPATH, f"//a[@href='/{SIMILAR_ACCOUNT}/']")))
-        # account.click()
-        
-        # accounts = self.wait.until(ec.presence_of_all_elements_located((By.CSS_SELECTOR, ".xmzvs34")))
-        # for account in accounts:
-        #     account_name = account.find_element(By.CSS_SELECTOR, value=".xvn48i5").get_attribute("href")
-        #     print(account_name)
-        # try:
-        #     account = self.wait.until(ec.element_to_be_clickable((By.XPATH, f"//span[contains(text(), '{SIMILAR_ACCOUNT}')]/ancestor::a")))
-        #     account.click()
-        # except ElementClickInterceptedException:
-        #     print("Element click intercepted. Retrying...")
-        #     account = self.wait.until(ec.element_to_be_clickable((By.XPATH, f"//span[contains(text(), '{SIMILAR_ACCOUNT}')]/ancestor::a")))
-        #     self.driver.execute_script("arguments[0].click();", account)
             
         account = self.wait.until(ec.element_to_be_clickable((By.XPATH, f"//span[contains(text(), '{SIMILAR_ACCOUNT}')]/ancestor::a")))
         safe_click(self.driver, account)
@@ -85,7 +70,6 @@ class InstaFollower:
                 time.sleep(2)
             except TimeoutException:
                 continue
-        pass
 
 def safe_click(driver, element):
     try:
